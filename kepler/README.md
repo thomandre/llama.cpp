@@ -15,7 +15,7 @@ Model used for the numbers: Gemma 4 E4B instruct, Q4_K_M (4.6 GB).
 |---|---|
 | Metal backend, `-ngl 0`, `GGML_METAL_EMU_SIMD=1` | **prompt processing +20%** (pp512: 21.5 vs 17.9 tok/s), generation unchanged (~5 tok/s) |
 | Layers offloaded to the GPU (`-ngl > 0`) | generation much slower (~1 tok/s): upstream mat-vec kernels reach 3-10 GB/s on Kepler |
-| `ksplit`: CPU and GPU share each Q4_K mat-vec | best 5.7 tok/s vs 6.5 tok/s CPU-only (tg64): **net loss** |
+| `ksplit`: CPU and GPU share each Q4_K mat-vec | 5.3-5.7 tok/s vs 6.5 tok/s CPU-only (tg64): **net loss** |
 
 Use the Metal build with `-ngl 0` to get faster prompt processing. For generation, the CPU alone is best on this machine.
 
@@ -78,7 +78,7 @@ The output matches the CPU-only build token for token. It is still slower:
 |---|---|
 | CPU only (CPU_REPACK) | 6.5 tok/s |
 | ksplit, GPU share 0.6, no filler | 3.6 tok/s (GPU at ~7 GB/s because of low clocks) |
-| ksplit + pipelined keep-busy filler, GPU share 0.4, tensors >= 8 MB | 5.7 tok/s |
+| ksplit + pipelined keep-busy filler, GPU share 0.4, tensors >= 8 MB (defaults) | 5.3-5.7 tok/s (varies with GPU clock state between runs) |
 
 The causes, measured in-process:
 1. Even with a filler queue, in-situ GPU throughput stays at ~10.5 GB/s, below the CPU's ~14.7 GB/s.
