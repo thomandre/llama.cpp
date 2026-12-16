@@ -28,10 +28,10 @@ kernel void kernel_rwkv_wkv6_f32(
     const uint state_size = C * head_size;
     const uint n_seq_tokens = T / B;
 
-    threadgroup float _k[head_size];
-    threadgroup float _r[head_size];
-    threadgroup float _tf[head_size];
-    threadgroup float _td[head_size];
+    GGML_TG float _k[head_size];
+    GGML_TG float _r[head_size];
+    GGML_TG float _tf[head_size];
+    GGML_TG float _td[head_size];
 
     float state[head_size];
 
@@ -114,11 +114,11 @@ kernel void kernel_rwkv_wkv7_f32(
     const uint state_size = C * head_size;
     const uint n_seq_tokens = T / B;
 
-    threadgroup float _r[head_size];
-    threadgroup float _w[head_size];
-    threadgroup float _k[head_size];
-    threadgroup float _a[head_size];
-    threadgroup float _b[head_size];
+    GGML_TG float _r[head_size];
+    GGML_TG float _w[head_size];
+    GGML_TG float _k[head_size];
+    GGML_TG float _a[head_size];
+    GGML_TG float _b[head_size];
 
     float state[head_size];
 

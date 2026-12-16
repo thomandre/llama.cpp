@@ -461,6 +461,7 @@ ggml_metal_library_t ggml_metal_library_init(ggml_metal_device_t dev) {
 
     // shared MTLCompileOptions preprocessor macros (matches the build-time defines)
     NSMutableDictionary * prep = [NSMutableDictionary dictionary];
+        if (getenv("GGML_METAL_EMU_SIMD")) { [prep setObject:@"1" forKey:@"GGML_METAL_EMU_SIMD"]; }
     if (ggml_metal_device_get_props(dev)->has_bfloat) {
         [prep setObject:@"1" forKey:@"GGML_METAL_HAS_BF16"];
     }
@@ -629,6 +630,7 @@ ggml_metal_library_t ggml_metal_library_init_from_source(ggml_metal_device_t dev
 
     @autoreleasepool {
         NSMutableDictionary * prep = [NSMutableDictionary dictionary];
+        if (getenv("GGML_METAL_EMU_SIMD")) { [prep setObject:@"1" forKey:@"GGML_METAL_EMU_SIMD"]; }
 
         MTLCompileOptions * options = [MTLCompileOptions new];
         options.preprocessorMacros = prep;
@@ -1167,6 +1169,7 @@ ggml_metal_device_t ggml_metal_device_init(int device, int n_devices) {
 
                 dev->props.has_simdgroup_reduction  = [dev->mtl_device supportsFamily:MTLGPUFamilyApple7];
                 dev->props.has_simdgroup_reduction |= [dev->mtl_device supportsFamily:MTLGPUFamilyMetal3_GGML];
+                if (getenv("GGML_METAL_EMU_SIMD") || getenv("GGML_METAL_FORCE_SIMD")) { dev->props.has_simdgroup_reduction = true; }
 
                 dev->props.has_simdgroup_mm = [dev->mtl_device supportsFamily:MTLGPUFamilyApple7];
                 dev->props.has_unified_memory = dev->mtl_device.hasUnifiedMemory;
@@ -1649,6 +1652,9 @@ static bool ggml_metal_supports_cpy_type(enum ggml_type tsrc, enum ggml_type tds
 bool ggml_metal_device_supports_op(ggml_metal_device_t dev, const struct ggml_tensor * op) {
     const bool has_simdgroup_mm        = dev->props.has_simdgroup_mm;
     const bool has_simdgroup_reduction = dev->props.has_simdgroup_reduction;
+    if (getenv("GGML_METAL_EMU_SIMD") && (op->op == GGML_OP_ARGSORT || op->op == GGML_OP_TOP_K || op->op == GGML_OP_CUMSUM)) {
+        return false;
+    }
     const bool has_bfloat              = dev->props.has_bfloat;
 
     if (!has_bfloat) {
@@ -2491,6 +2497,8 @@ void ggml_metal_buffer_set_tensor(ggml_metal_buffer_t buf, struct ggml_tensor * 
                                                               options:MTLResourceStorageModeShared
                                                           deallocator:nil];
 
+        if (!buf_src) { buf_src = [buf->dev->mtl_device newBufferWithBytes:data_ptr length:size options:MTLResourceStorageModeShared]; }
+
         GGML_ASSERT(buf_src);
 
         // dst
@@ -2550,6 +2558,10 @@ void ggml_metal_buffer_get_tensor(ggml_metal_buffer_t buf, const struct ggml_ten
                                                               options:MTLResourceStorageModeShared
                                                           deallocator:nil];
 
+        bool dst_staged = false;
+
+        if (!buf_dst) { buf_dst = [buf->dev->mtl_device newBufferWithLength:size options:MTLResourceStorageModeShared]; dst_staged = true; }
+
         GGML_ASSERT(buf_dst);
 
         id<MTLCommandBuffer> cmd_buf = [buf->dev->mtl_queue commandBufferWithUnretainedReferences];
@@ -2568,6 +2580,8 @@ void ggml_metal_buffer_get_tensor(ggml_metal_buffer_t buf, const struct ggml_ten
 
         [cmd_buf commit];
         [cmd_buf waitUntilCompleted];
+
+        if (dst_staged) { memcpy((void *) (data), [buf_dst contents], size); }
 
         [buf_dst release];
     }
@@ -2623,6 +2637,8 @@ void ggml_metal_buffer_set_tensor_n(ggml_metal_buffer_t buf, struct ggml_tensor 
                                                                length:max_data - min_data
                                                               options:MTLResourceStorageModeShared
                                                           deallocator:nil];
+
+        if (!buf_src) { buf_src = [buf->dev->mtl_device newBufferWithBytes:data_ptr length:max_data - min_data options:MTLResourceStorageModeShared]; }
 
         GGML_ASSERT(buf_src);
 
@@ -2681,6 +2697,10 @@ void ggml_metal_buffer_get_tensor_n(ggml_metal_buffer_t buf, const struct ggml_t
                                                               options:MTLResourceStorageModeShared
                                                           deallocator:nil];
 
+        bool dst_staged = false;
+
+        if (!buf_dst) { buf_dst = [buf->dev->mtl_device newBufferWithLength:max_data - min_data options:MTLResourceStorageModeShared]; dst_staged = true; }
+
         GGML_ASSERT(buf_dst);
 
         id<MTLCommandBuffer> cmd_buf = [buf->dev->mtl_queue commandBufferWithUnretainedReferences];
@@ -2710,6 +2730,8 @@ void ggml_metal_buffer_get_tensor_n(ggml_metal_buffer_t buf, const struct ggml_t
 
         [cmd_buf commit];
         [cmd_buf waitUntilCompleted];
+
+        if (dst_staged) { memcpy((void *) ((void *) min_data), [buf_dst contents], max_data - min_data); }
 
         [buf_dst release];
     }

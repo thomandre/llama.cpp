@@ -4,7 +4,7 @@ kernel void kernel_op_sum_f32(
         constant ggml_metal_kargs_sum & args,
         device const float * src0,
         device       float * dst,
-        threadgroup  float * shmem_f32 [[threadgroup(0)]],
+        GGML_TG  float * shmem_f32 [[threadgroup(0)]],
         uint3   tgpig[[threadgroup_position_in_grid]],
         ushort3 tpitg[[thread_position_in_threadgroup]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]],
@@ -56,7 +56,7 @@ kernel void kernel_sum_rows_impl(
         constant ggml_metal_kargs_sum_rows & args,
         device const char * src0,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3   tgpig[[threadgroup_position_in_grid]],
         ushort3 tpitg[[thread_position_in_threadgroup]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]],
@@ -68,7 +68,7 @@ kernel void kernel_sum_rows_impl(
     const int i2 = tgpig.y;
     const int i1 = tgpig.x;
 
-    threadgroup T0 * shmem_t = (threadgroup T0 *) shmem;
+    GGML_TG T0 * shmem_t = (GGML_TG T0 *) shmem;
 
     if (sgitg == 0) {
         shmem_t[tiisg] = 0.0f;
@@ -150,7 +150,7 @@ kernel void kernel_cumsum_blk(
         device const char * src0,
         device       char * tmp,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3   tgpig[[threadgroup_position_in_grid]],
         ushort3 tpitg[[thread_position_in_threadgroup]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]],
@@ -168,7 +168,7 @@ kernel void kernel_cumsum_blk(
             args.nb02*i02 +
             args.nb03*i03);
 
-    threadgroup float * shmem_f32 = (threadgroup float *) shmem;
+    GGML_TG float * shmem_f32 = (GGML_TG float *) shmem;
 
     float v = 0.0f;
 

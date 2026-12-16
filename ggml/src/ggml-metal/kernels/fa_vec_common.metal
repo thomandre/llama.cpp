@@ -17,7 +17,7 @@ constant bool    FC_flash_attn_ext_vec_has_rows   [[function_constant(FC_FLASH_A
 
 template<typename T, typename block_q, void (*deq_t4)(device const block_q *, short, thread T &)>
 struct fa_vec_dequant {
-    static inline void apply(device const block_q * x, short il, thread T & reg, threadgroup const half * lut) {
+    static inline void apply(device const block_q * x, short il, thread T & reg, GGML_TG const half * lut) {
         (void) lut;
         deq_t4(x, il, reg);
     }
@@ -25,7 +25,7 @@ struct fa_vec_dequant {
 
 template<void (*deq_t4)(device const block_f8_e4m3 *, short, thread half4 &)>
 struct fa_vec_dequant<half4, block_f8_e4m3, deq_t4> {
-    static inline void apply(device const block_f8_e4m3 * x, short il, thread half4 & reg, threadgroup const half * lut) {
+    static inline void apply(device const block_f8_e4m3 * x, short il, thread half4 & reg, GGML_TG const half * lut) {
         device const uint8_t * q = x->qs + 4*il;
         reg = half4(lut[q[0]], lut[q[1]], lut[q[2]], lut[q[3]]);
     }
@@ -60,7 +60,7 @@ kernel void kernel_flash_attn_ext_vec(
         device const char * pad,
         device       char * dst,
         device const char * idx,
-        threadgroup  half * shmem_f16 [[threadgroup(0)]],
+        GGML_TG  half * shmem_f16 [[threadgroup(0)]],
         uint3   tgpig[[threadgroup_position_in_grid]],
         ushort  tiisg[[thread_index_in_simdgroup]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -106,16 +106,16 @@ kernel void kernel_flash_attn_ext_vec(
     static_assert(DK4 % NL == 0, "DK4 must be divisible by NL");
     static_assert(DV4 % NL == 0, "DV4 must be divisible by NL");
 
-    threadgroup q4_t  * sq4 = (threadgroup q4_t  *) shmem_f16; // holds the query data
-    threadgroup s_t   * ss  = (threadgroup s_t   *) (shmem_f16 + SMEM_Q + sgitg*SH); // scratch buffer for attention
-    threadgroup s4_t  * ss4 = (threadgroup s4_t  *) (shmem_f16 + SMEM_Q + sgitg*SH); // same as above but in s4_t
-    threadgroup half  * sm  = (threadgroup half  *) (shmem_f16 + SMEM_Q + sgitg*SH + 2*Q*C); // scratch buffer for mask
-    threadgroup o4_t  * so4 = (threadgroup o4_t  *) (shmem_f16 + SMEM_Q + SMEM_S + 2*sgitg*Q*PV); // scratch buffer for the results
+    GGML_TG q4_t  * sq4 = (GGML_TG q4_t  *) shmem_f16; // holds the query data
+    GGML_TG s_t   * ss  = (GGML_TG s_t   *) (shmem_f16 + SMEM_Q + sgitg*SH); // scratch buffer for attention
+    GGML_TG s4_t  * ss4 = (GGML_TG s4_t  *) (shmem_f16 + SMEM_Q + sgitg*SH); // same as above but in s4_t
+    GGML_TG half  * sm  = (GGML_TG half  *) (shmem_f16 + SMEM_Q + sgitg*SH + 2*Q*C); // scratch buffer for mask
+    GGML_TG o4_t  * so4 = (GGML_TG o4_t  *) (shmem_f16 + SMEM_Q + SMEM_S + 2*sgitg*Q*PV); // scratch buffer for the results
 
     // sparse indices for the current block
     // note: with kv_rows, the buffer holds the row list of the current slice instead
-    threadgroup int * spidx = (FC_flash_attn_ext_vec_has_sparse || FC_flash_attn_ext_vec_has_rows)
-        ? (threadgroup int *) (shmem_f16 + SMEM) + sgitg*C
+    GGML_TG int * spidx = (FC_flash_attn_ext_vec_has_sparse || FC_flash_attn_ext_vec_has_rows)
+        ? (GGML_TG int *) (shmem_f16 + SMEM) + sgitg*C
         : nullptr;
 
     constexpr bool use_f8_lut =
@@ -123,7 +123,7 @@ kernel void kernel_flash_attn_ext_vec(
         (is_same<vd4_t, block_f8_e4m3>::value && is_same<v_t, half>::value);
 
     const int SMEM_SPIDX = (FC_flash_attn_ext_vec_has_sparse || FC_flash_attn_ext_vec_has_rows) ? 2*NSG*C : 0;
-    threadgroup half * f8_lut = use_f8_lut ? (shmem_f16 + SMEM + SMEM_SPIDX) : nullptr;
+    GGML_TG half * f8_lut = use_f8_lut ? (shmem_f16 + SMEM + SMEM_SPIDX) : nullptr;
 
     // store the result for all queries in shared memory (the O matrix from the paper)
     so4 += tiisg;

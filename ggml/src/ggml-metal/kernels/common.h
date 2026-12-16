@@ -12,6 +12,35 @@
 
 using namespace metal;
 
+// NVIDIA Kepler Metal compiler (Big Sur) reuses stale threadgroup loads across
+// threadgroup_barrier(); volatile forces real reloads. Only under GGML_METAL_EMU_SIMD.
+#ifdef GGML_METAL_EMU_SIMD
+#define GGML_TG volatile threadgroup
+#else
+#define GGML_TG threadgroup
+#endif
+
+#ifdef GGML_METAL_EMU_SIMD
+// SIMD-group reductions emulated with shuffles (butterfly over 32 lanes).
+// For old GPUs (e.g. NVIDIA Kepler, MTLGPUFamilyMac1) whose Metal driver
+// lacks simd_sum/simd_max/simd_min but supports simd_shuffle_xor.
+template <typename T> static inline T ggml_emu_simd_sum(T v) {
+    for (ushort m = 16; m > 0; m >>= 1) { v += simd_shuffle_xor(v, m); }
+    return v;
+}
+template <typename T> static inline T ggml_emu_simd_max(T v) {
+    for (ushort m = 16; m > 0; m >>= 1) { v = max(v, simd_shuffle_xor(v, m)); }
+    return v;
+}
+template <typename T> static inline T ggml_emu_simd_min(T v) {
+    for (ushort m = 16; m > 0; m >>= 1) { v = min(v, simd_shuffle_xor(v, m)); }
+    return v;
+}
+#define simd_sum ggml_emu_simd_sum
+#define simd_max ggml_emu_simd_max
+#define simd_min ggml_emu_simd_min
+#endif
+
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 #define SWAP(x, y) { auto tmp = (x); (x) = (y); (y) = tmp; }

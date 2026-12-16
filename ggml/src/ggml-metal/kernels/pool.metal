@@ -84,7 +84,7 @@ kernel void kernel_pool_1d_max_f32(
         constant        ggml_metal_kargs_pool_1d & args,
         device  const   float * src,
         device          float * dst,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         uint tgpig[[threadgroup_position_in_grid]],
         uint tpitg[[thread_position_in_threadgroup]],
         uint sgitg[[simdgroup_index_in_threadgroup]],
@@ -113,7 +113,7 @@ kernel void kernel_pool_1d_max_f32(
 
     float max_val = simd_max(lmax);
 
-    threadgroup float * shared_max = (threadgroup float *) shmem;
+    GGML_TG float * shared_max = (GGML_TG float *) shmem;
 
     if (ntg > N_SIMDWIDTH) {
         if (sgitg == 0) {
@@ -139,7 +139,7 @@ kernel void kernel_pool_1d_avg_f32(
         constant        ggml_metal_kargs_pool_1d & args,
         device  const   float * src,
         device          float * dst,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         uint tgpig[[threadgroup_position_in_grid]],
         uint tpitg[[thread_position_in_threadgroup]],
         uint sgitg[[simdgroup_index_in_threadgroup]],
@@ -171,8 +171,8 @@ kernel void kernel_pool_1d_avg_f32(
     float sum = simd_sum(lsum);
     float cnt = simd_sum((float) lcnt);
 
-    threadgroup float * shared_sum = (threadgroup float *) shmem;
-    threadgroup float * shared_cnt = (threadgroup float *) shmem + N_SIMDWIDTH;
+    GGML_TG float * shared_sum = (GGML_TG float *) shmem;
+    GGML_TG float * shared_cnt = (GGML_TG float *) shmem + N_SIMDWIDTH;
 
     if (ntg > N_SIMDWIDTH) {
         if (sgitg == 0) {

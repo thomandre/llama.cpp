@@ -627,6 +627,15 @@ function(ggml_add_cpu_backend_variant_impl tag_name)
         target_compile_definitions(${GGML_CPU_NAME} PRIVATE GGML_USE_CPU_REPACK)
     endif()
 
+    if (GGML_CPU_KSPLIT AND APPLE)
+        target_sources(${GGML_CPU_NAME} PRIVATE ggml-cpu/ksplit.mm ggml-cpu/ksplit.h)
+        set_source_files_properties(ggml-cpu/ksplit.mm PROPERTIES LANGUAGE CXX COMPILE_FLAGS "-x objective-c++")
+        target_compile_definitions(${GGML_CPU_NAME} PRIVATE GGML_USE_CPU_KSPLIT)
+        find_library(KSPLIT_METAL_FRAMEWORK Metal REQUIRED)
+        find_library(KSPLIT_FOUNDATION_FRAMEWORK Foundation REQUIRED)
+        target_link_libraries(${GGML_CPU_NAME} PRIVATE ${KSPLIT_METAL_FRAMEWORK} ${KSPLIT_FOUNDATION_FRAMEWORK})
+    endif()
+
     if (GGML_CPU_KLEIDIAI)
         # upstream repo requires at least cmake 3.16
         if (CMAKE_VERSION VERSION_LESS 3.16)

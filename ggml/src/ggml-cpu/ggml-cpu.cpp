@@ -2,6 +2,9 @@
 #include "ggml-backend-impl.h"
 #include "ggml-cpu.h"
 #include "repack.h"
+#ifdef GGML_USE_CPU_KSPLIT
+#include "ksplit.h"
+#endif
 #include "traits.h"
 #include "ggml-impl.h"
 #include "amx/amx.h"
@@ -42,6 +45,12 @@
 std::vector<ggml_backend_buffer_type_t> & ggml_backend_cpu_get_extra_buffer_types() {
     static std::vector<ggml_backend_buffer_type_t> bufts = []() {
         std::vector<ggml_backend_buffer_type_t> bufts;
+
+#ifdef GGML_USE_CPU_KSPLIT
+        if (ggml_backend_cpu_ksplit_enabled()) {
+            bufts.push_back(ggml_backend_cpu_ksplit_buffer_type());
+        }
+#endif
 
 #if defined(__AMX_INT8__) && defined(__AVX512VNNI__)
         if (ggml_backend_amx_buffer_type()) {

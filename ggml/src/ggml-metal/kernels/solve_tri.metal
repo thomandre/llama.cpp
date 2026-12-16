@@ -9,7 +9,7 @@ kernel void kernel_solve_tri_f32(
         device   const char * src0,
         device   const char * src1,
         device         char * dst,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         ushort3 tgpig[[threadgroup_position_in_grid]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]],
         ushort  tiisg[[thread_index_in_simdgroup]],
@@ -25,7 +25,7 @@ kernel void kernel_solve_tri_f32(
     const int32_t i02 = tgpig.y;
     const int32_t i01 = tgpig.x*NSG + sgitg;
 
-    threadgroup float * sh0 = (threadgroup float *) shmem;
+    GGML_TG float * sh0 = (GGML_TG float *) shmem;
 
     device const float * src0_ptr = (device const float *)(src0 + i02 * args.nb02 + i03 * args.nb03) + sgitg*N;
     device const float * src1_ptr = (device const float *)(src1 + i02 * args.nb12 + i03 * args.nb13) + i01;
@@ -35,7 +35,7 @@ kernel void kernel_solve_tri_f32(
         threadgroup_barrier(mem_flags::mem_threadgroup);
 
         {
-            threadgroup float * sh0_cur = sh0 + sgitg*NP;
+            GGML_TG float * sh0_cur = sh0 + sgitg*NP;
 
             for (short t = 0; t*NW < N; ++t) {
                 const short idx = t*NW + tiisg;
@@ -56,7 +56,7 @@ kernel void kernel_solve_tri_f32(
         for (short ir = 0; ir < NSG && rr + ir < N; ++ir) {
             const short r = rr + ir;
 
-            threadgroup float * sh0_cur = sh0 + ir*NP;
+            GGML_TG float * sh0_cur = sh0 + ir*NP;
 
             float sum = 0.0f;
 

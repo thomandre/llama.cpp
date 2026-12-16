@@ -174,13 +174,13 @@ static inline void helper_mv_reduce_and_write(
         const int ne01,
         ushort tiisg,
         ushort sgitg,
-        threadgroup char * shmem) {
+        GGML_TG char * shmem) {
     constexpr short NW = N_SIMDWIDTH;
 
-    threadgroup float * shmem_f32[NR0];
+    GGML_TG float * shmem_f32[NR0];
 
     for (short row = 0; row < NR0; ++row) {
-        shmem_f32[row] = (threadgroup float *) shmem + NW*row;
+        shmem_f32[row] = (GGML_TG float *) shmem + NW*row;
 
         if (sgitg == 0) {
             shmem_f32[row][tiisg] = 0.0f;
@@ -221,7 +221,7 @@ void mul_vec_q_n_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -309,7 +309,7 @@ void kernel_mul_mv_q1_0_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -388,7 +388,7 @@ void kernel_mul_mv_q2_0_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -467,7 +467,7 @@ kernel void kernel_mul_mv_q4_0_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -479,7 +479,7 @@ kernel void kernel_mul_mv_q4_1_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -491,7 +491,7 @@ kernel void kernel_mul_mv_q5_0_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -503,7 +503,7 @@ kernel void kernel_mul_mv_q5_1_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -516,7 +516,7 @@ void kernel_mul_mv_q8_0_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -590,7 +590,7 @@ kernel void kernel_mul_mv_q8_0_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -935,7 +935,7 @@ void kernel_mul_mv_t_t_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1015,7 +1015,7 @@ void kernel_mul_mv_t_t_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1033,7 +1033,7 @@ kernel void kernel_mul_mv_t_t(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -1057,7 +1057,7 @@ void kernel_mul_mv_t_t_4_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1143,7 +1143,7 @@ void kernel_mul_mv_t_t_4_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1161,7 +1161,7 @@ kernel void kernel_mul_mv_t_t_4(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -1185,7 +1185,7 @@ void kernel_mul_mv_f8_e4m3_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1195,7 +1195,7 @@ void kernel_mul_mv_f8_e4m3_impl(
     constexpr short NB = 32;
     constexpr short NF = 8;
 
-    threadgroup float * lut = (threadgroup float *) shmem;
+    GGML_TG float * lut = (GGML_TG float *) shmem;
     for (int i = tiisg + sgitg*NW; i < 256; i += NSG*NW) {
         lut[i] = f8_e4m3_to_fp32((uint8_t) i);
     }
@@ -1258,7 +1258,7 @@ void kernel_mul_mv_f8_e4m3_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1273,7 +1273,7 @@ kernel void kernel_mul_mv_f8_e4m3(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -1363,7 +1363,7 @@ void kernel_mul_mv_q2_K_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1468,7 +1468,7 @@ void kernel_mul_mv_q3_K_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1633,7 +1633,7 @@ void kernel_mul_mv_q4_K_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1754,7 +1754,7 @@ void kernel_mul_mv_q5_K_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1885,7 +1885,7 @@ void kernel_mul_mv_q6_K_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -1995,7 +1995,7 @@ void kernel_mul_mv_iq2_xxs_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2032,8 +2032,8 @@ void kernel_mul_mv_iq2_xxs_f32_impl(
     float yl[32];
     float sumf[nr0]={0.f};
 
-    threadgroup uint64_t * svalues = (threadgroup uint64_t *)(shmem);
-    threadgroup uint8_t  * ssigns  = (threadgroup uint8_t  *)(svalues + 256);
+    GGML_TG uint64_t * svalues = (GGML_TG uint64_t *)(shmem);
+    GGML_TG uint8_t  * ssigns  = (GGML_TG uint8_t  *)(svalues + 256);
     {
         int nval = 4;
         int pos  = (32*sgitg + tiisg)*nval;
@@ -2066,7 +2066,7 @@ void kernel_mul_mv_iq2_xxs_f32_impl(
 
             float sum = 0;
             for (short l = 0; l < 4; ++l) {
-                const threadgroup uint8_t * grid = (const threadgroup uint8_t *)(svalues + aux8[l]);
+                const GGML_TG uint8_t * grid = (const GGML_TG uint8_t *)(svalues + aux8[l]);
                 const uint8_t signs = ssigns[(aux32 >> 7*l) & 127];
                 for (short j = 0; j < 8; ++j) {
                     sum += yl[8*l + j] * grid[j] * (signs & kmask_iq2xs[j] ? -1.f : 1.f);
@@ -2097,7 +2097,7 @@ void kernel_mul_mv_iq2_xxs_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2114,7 +2114,7 @@ kernel void kernel_mul_mv_iq2_xxs_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -2127,7 +2127,7 @@ void kernel_mul_mv_iq2_xs_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2164,8 +2164,8 @@ void kernel_mul_mv_iq2_xs_f32_impl(
     float yl[32];
     float sumf[nr0]={0.f};
 
-    threadgroup uint64_t * svalues = (threadgroup uint64_t *)(shmem);
-    threadgroup uint8_t  * ssigns  = (threadgroup uint8_t  *)(svalues + 512);
+    GGML_TG uint64_t * svalues = (GGML_TG uint64_t *)(shmem);
+    GGML_TG uint8_t  * ssigns  = (GGML_TG uint8_t  *)(svalues + 512);
     {
         int nval = 8;
         int pos  = (32*sgitg + tiisg)*nval;
@@ -2200,14 +2200,14 @@ void kernel_mul_mv_iq2_xs_f32_impl(
 
             float sum1 = 0, sum2 = 0;
             for (short l = 0; l < 2; ++l) {
-                const threadgroup uint8_t * grid = (const threadgroup uint8_t *)(svalues + (q2[l] & 511));
+                const GGML_TG uint8_t * grid = (const GGML_TG uint8_t *)(svalues + (q2[l] & 511));
                 const uint8_t signs = ssigns[(q2[l] >> 9)];
                 for (short j = 0; j < 8; ++j) {
                     sum1 += yl[8*l + j] * grid[j] * (signs & kmask_iq2xs[j] ? -1.f : 1.f);
                 }
             }
             for (short l = 2; l < 4; ++l) {
-                const threadgroup uint8_t * grid = (const threadgroup uint8_t *)(svalues + (q2[l] & 511));
+                const GGML_TG uint8_t * grid = (const GGML_TG uint8_t *)(svalues + (q2[l] & 511));
                 const uint8_t signs = ssigns[(q2[l] >> 9)];
                 for (short j = 0; j < 8; ++j) {
                     sum2 += yl[8*l + j] * grid[j] * (signs & kmask_iq2xs[j] ? -1.f : 1.f);
@@ -2239,7 +2239,7 @@ void kernel_mul_mv_iq2_xs_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2256,7 +2256,7 @@ kernel void kernel_mul_mv_iq2_xs_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -2271,7 +2271,7 @@ void kernel_mul_mv_iq3_xxs_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2308,8 +2308,8 @@ void kernel_mul_mv_iq3_xxs_f32_impl(
     float yl[32];
     float sumf[nr0]={0.f};
 
-    threadgroup uint32_t * svalues = (threadgroup uint32_t *)(shmem);
-    threadgroup uint8_t  * ssigns  = (threadgroup uint8_t  *)(svalues + 256);
+    GGML_TG uint32_t * svalues = (GGML_TG uint32_t *)(shmem);
+    GGML_TG uint8_t  * ssigns  = (GGML_TG uint8_t  *)(svalues + 256);
     {
         int nval = 4;
         int pos  = (32*sgitg + tiisg)*nval;
@@ -2342,8 +2342,8 @@ void kernel_mul_mv_iq3_xxs_f32_impl(
 
             float2 sum = {0};
             for (short l = 0; l < 4; ++l) {
-                const threadgroup uint8_t * grid1 = (const threadgroup uint8_t *)(svalues + q3[2*l+0]);
-                const threadgroup uint8_t * grid2 = (const threadgroup uint8_t *)(svalues + q3[2*l+1]);
+                const GGML_TG uint8_t * grid1 = (const GGML_TG uint8_t *)(svalues + q3[2*l+0]);
+                const GGML_TG uint8_t * grid2 = (const GGML_TG uint8_t *)(svalues + q3[2*l+1]);
                 const uint8_t signs = ssigns[(aux32 >> 7*l) & 127];
                 for (short j = 0; j < 4; ++j) {
                     sum[0] += yl[8*l + j + 0] * grid1[j] * (signs & kmask_iq2xs[j+0] ? -1.f : 1.f);
@@ -2376,7 +2376,7 @@ void kernel_mul_mv_iq3_xxs_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2393,7 +2393,7 @@ kernel void kernel_mul_mv_iq3_xxs_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -2407,7 +2407,7 @@ void kernel_mul_mv_iq3_s_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2444,7 +2444,7 @@ void kernel_mul_mv_iq3_s_f32_impl(
     float yl[32];
     float sumf[nr0]={0.f};
 
-    threadgroup uint32_t * svalues = (threadgroup uint32_t *) shmem;
+    GGML_TG uint32_t * svalues = (GGML_TG uint32_t *) shmem;
     {
         int nval = 8;
         int pos  = (32*sgitg + tiisg)*nval;
@@ -2475,10 +2475,10 @@ void kernel_mul_mv_iq3_s_f32_impl(
 
             float2 sum = {0};
             for (short l = 0; l < 4; ++l) {
-                const threadgroup uint32_t * table1 = qh[0] & kmask_iq2xs[2*l+0] ? svalues + 256 : svalues;
-                const threadgroup uint32_t * table2 = qh[0] & kmask_iq2xs[2*l+1] ? svalues + 256 : svalues;
-                const threadgroup uint8_t * grid1 = (const threadgroup uint8_t *)(table1 + qs[2*l+0]);
-                const threadgroup uint8_t * grid2 = (const threadgroup uint8_t *)(table2 + qs[2*l+1]);
+                const GGML_TG uint32_t * table1 = qh[0] & kmask_iq2xs[2*l+0] ? svalues + 256 : svalues;
+                const GGML_TG uint32_t * table2 = qh[0] & kmask_iq2xs[2*l+1] ? svalues + 256 : svalues;
+                const GGML_TG uint8_t * grid1 = (const GGML_TG uint8_t *)(table1 + qs[2*l+0]);
+                const GGML_TG uint8_t * grid2 = (const GGML_TG uint8_t *)(table2 + qs[2*l+1]);
                 for (short j = 0; j < 4; ++j) {
                     sum[0] += yl[8*l + j + 0] * grid1[j] * select(1, -1, signs[l] & kmask_iq2xs[j+0]);
                     sum[1] += yl[8*l + j + 4] * grid2[j] * select(1, -1, signs[l] & kmask_iq2xs[j+4]);
@@ -2512,7 +2512,7 @@ void kernel_mul_mv_iq3_s_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2529,7 +2529,7 @@ kernel void kernel_mul_mv_iq3_s_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -2543,7 +2543,7 @@ void kernel_mul_mv_iq2_s_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2580,7 +2580,7 @@ void kernel_mul_mv_iq2_s_f32_impl(
     float yl[32];
     float sumf[nr0]={0.f};
 
-    //threadgroup uint64_t * svalues = (threadgroup uint64_t *) shmem;
+    //GGML_TG uint64_t * svalues = (GGML_TG uint64_t *) shmem;
     //{
     //    int nval = 32;
     //    int pos  = (32*sgitg + tiisg)*nval;
@@ -2612,8 +2612,8 @@ void kernel_mul_mv_iq2_s_f32_impl(
 
             float2 sum = {0};
             for (short l = 0; l < 2; ++l) {
-                //const threadgroup uint8_t * grid1 = (const threadgroup uint8_t *)(svalues + (qs[l+0] | ((qh[0] << (8-2*l)) & 0x300)));
-                //const threadgroup uint8_t * grid2 = (const threadgroup uint8_t *)(svalues + (qs[l+2] | ((qh[0] << (4-2*l)) & 0x300)));
+                //const GGML_TG uint8_t * grid1 = (const GGML_TG uint8_t *)(svalues + (qs[l+0] | ((qh[0] << (8-2*l)) & 0x300)));
+                //const GGML_TG uint8_t * grid2 = (const GGML_TG uint8_t *)(svalues + (qs[l+2] | ((qh[0] << (4-2*l)) & 0x300)));
                 constant uint8_t * grid1 = (constant uint8_t *)(iq2s_grid + (qs[l+0] | ((qh[0] << (8-2*l)) & 0x300)));
                 constant uint8_t * grid2 = (constant uint8_t *)(iq2s_grid + (qs[l+2] | ((qh[0] << (4-2*l)) & 0x300)));
                 for (short j = 0; j < 8; ++j) {
@@ -2649,7 +2649,7 @@ void kernel_mul_mv_iq2_s_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2666,7 +2666,7 @@ kernel void kernel_mul_mv_iq2_s_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -2680,7 +2680,7 @@ void kernel_mul_mv_iq1_s_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2773,7 +2773,7 @@ void kernel_mul_mv_iq1_s_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2803,7 +2803,7 @@ void kernel_mul_mv_iq1_m_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2906,7 +2906,7 @@ void kernel_mul_mv_iq1_m_f32_disp(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -2936,13 +2936,13 @@ void kernel_mul_mv_iq4_nl_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
     const short NSG = FC_mul_mv_nsg;
 
-    threadgroup float * shmem_f32 = (threadgroup float *) shmem;
+    GGML_TG float * shmem_f32 = (GGML_TG float *) shmem;
 
     const int r0 = tgpig.x;
     const int r1 = tgpig.y;
@@ -3032,7 +3032,7 @@ kernel void kernel_mul_mv_iq4_nl_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -3046,13 +3046,13 @@ void kernel_mul_mv_iq4_xs_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
     const short NSG = FC_mul_mv_nsg;
 
-    threadgroup float * shmem_f32 = (threadgroup float *) shmem;
+    GGML_TG float * shmem_f32 = (GGML_TG float *) shmem;
 
     const int r0 = tgpig.x;
     const int r1 = tgpig.y;
@@ -3142,7 +3142,7 @@ kernel void kernel_mul_mv_iq4_xs_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -3172,7 +3172,7 @@ void kernel_mul_mv_mxfp4_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -3258,7 +3258,7 @@ kernel void kernel_mul_mv_mxfp4_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -3274,7 +3274,7 @@ void kernel_mul_mv_nvfp4_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -3368,7 +3368,7 @@ kernel void kernel_mul_mv_nvfp4_f32(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -3382,7 +3382,7 @@ void kernel_mul_mv_tq2_0_f32_impl(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg) {
@@ -3508,7 +3508,7 @@ typedef void (kernel_mul_mv2_disp_t)(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiisg,
         ushort sgitg);
@@ -3519,7 +3519,7 @@ void mmv_fn(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiitg,
         ushort tiisg,
@@ -3533,7 +3533,7 @@ void mmv_fn(
         device const char * src0,
         device const char * src1,
         device       char * dst,
-        threadgroup  char * shmem,
+        GGML_TG  char * shmem,
         uint3  tgpig,
         ushort tiitg,
         ushort tiisg,
@@ -3550,7 +3550,7 @@ kernel void kernel_mul_mv_id(
         device const char * src1,
         device       char * dst,
         device const char * ids,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiitg[[thread_index_in_threadgroup]],
         ushort tiisg[[thread_index_in_simdgroup]],

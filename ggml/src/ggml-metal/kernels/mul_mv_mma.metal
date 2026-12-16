@@ -70,11 +70,11 @@ inline void mul_mv_mma_store(
         constant ggml_metal_kargs_mul_mv_ext & args,
         device const char * src2,
         device char * dst,
-        threadgroup char * shmem,
+        GGML_TG char * shmem,
         thread const mul_mv_mma_tile & tile, ushort tiisg, ushort sgitg) {
     const short NSG = FC_mul_mv_mma_nsg;
 
-    threadgroup float * red = (threadgroup float *) shmem;
+    GGML_TG float * red = (GGML_TG float *) shmem;
 
     FOR_UNROLL (short rt = 0; rt < RT; ++rt) {
         FOR_UNROLL (short t = 0; t < NT; ++t) {
@@ -195,7 +195,7 @@ inline void load_mma_blk_b(device const float2 * const y[RT][2], int ib, thread 
     }
 }
 
-// few-row mat-mat (2..16 src1 rows) on 8x8 simdgroup matrices for 32-weight block types: a threadgroup reads each weight once
+// few-row mat-mat (2..16 src1 rows) on 8x8 simdgroup matrices for 32-weight block types: a GGML_TG reads each weight once
 // for 8*NT src0 rows x 8*RT src1 rows, and its NSG simdgroups split K
 template<short NT, short RT, typename Q>
 kernel void kernel_mul_mv_mma_blk(
@@ -204,7 +204,7 @@ kernel void kernel_mul_mv_mma_blk(
         device const char * src1,
         device       char * dst,
         device const char * src2,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -303,7 +303,7 @@ kernel void kernel_mul_mv_mma_blk(
 
 
 // f8_e4m3: 32 weights per block, no scale. a lane (m, j) holds bytes 4*j .. 4*j + 7
-// (j even); each byte is looked up in a 256-entry half table staged in threadgroup memory.
+// (j even); each byte is looked up in a 256-entry half table staged in GGML_TG memory.
 struct mul_mv_mma_f8_e4m3 {
     typedef block_f8_e4m3 block;
     typedef ushort4       quants;
@@ -320,7 +320,7 @@ struct mul_mv_mma_f8_e4m3 {
     static bool b1_step(short s) { return s >= 2; }
     static bool y_step (short s) { return s % 2 != 0; }
 
-    static half2 frag(quants q, short s, threadgroup const half * lut) {
+    static half2 frag(quants q, short s, GGML_TG const half * lut) {
         const ushort2 w  = s < 2 ? q.xy : q.zw;
         const ushort2 qq = s % 2 == 0 ? w : w >> 8;
         return half2(lut[qq.x & 0xFF], lut[qq.y & 0xFF]);
@@ -334,7 +334,7 @@ kernel void kernel_mul_mv_mma_f8(
         device const char * src1,
         device       char * dst,
         device const char * src2,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -344,7 +344,7 @@ kernel void kernel_mul_mv_mma_f8(
 
     const mul_mv_mma_tile tile = mul_mv_mma_tile_init<NT, RT>(args, tgpig, tiisg);
 
-    threadgroup half * lut = (threadgroup half *)(shmem + NSG*NT*RT*64*sizeof(float));
+    GGML_TG half * lut = (GGML_TG half *)(shmem + NSG*NT*RT*64*sizeof(float));
     for (int i = sgitg*32 + tiisg; i < 256; i += NSG*32) {
         lut[i] = (half) f8_e4m3_to_fp32(i);
     }
@@ -529,7 +529,7 @@ kernel void kernel_mul_mv_mma_q5_K_f32(
         device const char * src1,
         device       char * dst,
         device const char * src2,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {
@@ -658,7 +658,7 @@ kernel void kernel_mul_mv_mma_gen(
         device const char * src1,
         device       char * dst,
         device const char * src2,
-        threadgroup  char * shmem [[threadgroup(0)]],
+        GGML_TG  char * shmem [[threadgroup(0)]],
         uint3  tgpig[[threadgroup_position_in_grid]],
         ushort tiisg[[thread_index_in_simdgroup]],
         ushort sgitg[[simdgroup_index_in_threadgroup]]) {

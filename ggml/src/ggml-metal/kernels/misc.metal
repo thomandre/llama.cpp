@@ -4,7 +4,7 @@ kernel void kernel_argmax_f32(
         constant ggml_metal_kargs_argmax & args,
         device   const char * src0,
         device         char * dst,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         uint  tgpig[[threadgroup_position_in_grid]],
         uint  tpitg[[thread_position_in_threadgroup]],
         uint  sgitg[[simdgroup_index_in_threadgroup]],
@@ -28,8 +28,8 @@ kernel void kernel_argmax_f32(
 
     device int32_t * dst_i32 = (device int32_t *) dst;
 
-    threadgroup   float * shared_maxval = (threadgroup   float *) shmem;
-    threadgroup int32_t * shared_argmax = (threadgroup int32_t *) shmem + N_SIMDWIDTH;
+    GGML_TG   float * shared_maxval = (GGML_TG   float *) shmem;
+    GGML_TG int32_t * shared_argmax = (GGML_TG int32_t *) shmem + N_SIMDWIDTH;
 
     if (ntg > N_SIMDWIDTH) {
         if (sgitg == 0) {
@@ -64,7 +64,7 @@ kernel void kernel_argmax_part_f32(
         constant ggml_metal_kargs_argmax & args,
         device   const char * src0,
         device         char * tmp,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         uint3 tgpig[[threadgroup_position_in_grid]],
         uint3 tpitg[[thread_position_in_threadgroup]],
         uint  sgitg[[simdgroup_index_in_threadgroup]],
@@ -94,8 +94,8 @@ kernel void kernel_argmax_part_f32(
     float max_val = simd_max(lmax);
     int32_t arg_val = simd_max(select(-1, larg, lmax == max_val));
 
-    threadgroup   float * shared_maxval = (threadgroup   float *) shmem;
-    threadgroup int32_t * shared_argmax = (threadgroup int32_t *) shmem + N_SIMDWIDTH;
+    GGML_TG   float * shared_maxval = (GGML_TG   float *) shmem;
+    GGML_TG int32_t * shared_argmax = (GGML_TG int32_t *) shmem + N_SIMDWIDTH;
 
     if (ntg.x > N_SIMDWIDTH) {
         if (sgitg == 0) {
@@ -135,7 +135,7 @@ kernel void kernel_argmax_final_f32(
         constant ggml_metal_kargs_argmax & args,
         device   const char * tmp,
         device         char * dst,
-        threadgroup    char * shmem [[threadgroup(0)]],
+        GGML_TG    char * shmem [[threadgroup(0)]],
         uint3 tgpig[[threadgroup_position_in_grid]],
         uint3 tpitg[[thread_position_in_threadgroup]],
         uint  sgitg[[simdgroup_index_in_threadgroup]],
@@ -161,8 +161,8 @@ kernel void kernel_argmax_final_f32(
     float max_val = simd_max(lmax);
     int32_t arg_val = simd_max(select(-1, larg, lmax == max_val));
 
-    threadgroup   float * shared_maxval = (threadgroup   float *) shmem;
-    threadgroup int32_t * shared_argmax = (threadgroup int32_t *) shmem + N_SIMDWIDTH;
+    GGML_TG   float * shared_maxval = (GGML_TG   float *) shmem;
+    GGML_TG int32_t * shared_argmax = (GGML_TG int32_t *) shmem + N_SIMDWIDTH;
 
     if (ntg.x > N_SIMDWIDTH) {
         if (sgitg == 0) {
@@ -459,7 +459,7 @@ kernel void kernel_count_equal(
         device   const char * src0,
         device   const char * src1,
         device   atomic_int * dst,
-        threadgroup int32_t * shmem_i32 [[threadgroup(0)]],
+        GGML_TG int32_t * shmem_i32 [[threadgroup(0)]],
         uint3   tgpig[[threadgroup_position_in_grid]],
         ushort3 tpitg[[thread_position_in_threadgroup]],
         ushort  sgitg[[simdgroup_index_in_threadgroup]],
@@ -596,9 +596,9 @@ kernel void kernel_fwht(
     }
 }
 
-// Wide blocks: one row per threadgroup instead of per simdgroup, so each thread keeps
+// Wide blocks: one row per GGML_TG instead of per simdgroup, so each thread keeps
 // N/NT values rather than N/32. Butterflies below the simdgroup width still shuffle;
-// those up to NT go through threadgroup memory; the rest stay in registers.
+// those up to NT go through GGML_TG memory; the rest stay in registers.
 // TODO: try avoiding branch https://github.com/ggml-org/llama.cpp/pull/29094#discussion_r4049563223
 // TODO: try to unroll loops
 template<int N, int NT, typename src_t>
@@ -614,7 +614,7 @@ kernel void kernel_fwht_tg(
     constexpr int NW = N_SIMDWIDTH;
     constexpr int NE = N / NT;
 
-    threadgroup float shmem[N];
+    GGML_TG float shmem[N];
 
     const float scale = 1.0f / sqrt((float) N);
 
@@ -944,7 +944,7 @@ typedef decltype(kernel_top_k_mask_fill<float>) kernel_top_k_mask_fill_f_t;
 template [[host_name("kernel_top_k_mask_fill_f16")]] kernel kernel_top_k_mask_fill_h_t kernel_top_k_mask_fill<half>;
 template [[host_name("kernel_top_k_mask_fill_f32")]] kernel kernel_top_k_mask_fill_f_t kernel_top_k_mask_fill<float>;
 
-// one threadgroup per row: copy the mask cells of the live picks and of the extra cells over the fill
+// one GGML_TG per row: copy the mask cells of the live picks and of the extra cells over the fill
 template <typename T>
 kernel void kernel_top_k_mask(
         constant ggml_metal_kargs_top_k_mask & args,
